@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -21,8 +20,8 @@ setup() {
   clock 10:30
   fake_tmux
   fake_date
-  quiet osascript 'shift 6; printf "%s|%s\n" "$1" "$2" >>"'"${FAKE}"'/notified"'
-  quiet notify-send 'shift; printf "%s|%s\n" "$1" "$2" >>"'"${FAKE}"'/notified"'
+  quiet osascript "shift 6; printf \"%s|%s\\n\" \"\$1\" \"\$2\" >>\"${FAKE}"'/notified"'
+  quiet notify-send "shift; printf \"%s|%s\\n\" \"\$1\" \"\$2\" >>\"${FAKE}"'/notified"'
 }
 
 quiet() {
@@ -148,7 +147,6 @@ if-shell)
   [ ! -f "${FAKE}/raced" ] || have=taken-by-another-client
   if [ "\${have}" = "\${want}" ]; then
     set -f
-    # shellcheck disable=SC2086
     set -- \$4
     set +f
     written "\$@"
@@ -184,8 +182,9 @@ sent() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/pomodoro-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/pomodoro-revamped" "$@"
 }
 
 tool_path() {
@@ -198,9 +197,9 @@ bin_path() {
 
 has_line() {
   local line
-  for line in "${lines[@]}"; do
+  while IFS= read -r line; do
     [[ "${line}" == "$1" ]] && return 0
-  done
+  done <<<"${output?}"
   return 1
 }
 

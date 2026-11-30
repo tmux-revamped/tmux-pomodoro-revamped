@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/pomodoro_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
@@ -626,11 +625,12 @@ CLEARED='set-option -gq @pomodoro_revamped_status  ; set-option -gq @pomodoro_re
 
 @test "menu - applying from the menu says how many keys are bound" {
   # Arrange
-  export REVAMPED_TEST_GUM=1 REVAMPED_TEST_GUM_LOG="${BATS_TEST_TMPDIR}/gum.log"
-  answers 'Apply them now'
+  local gum=1
+  local gum_log="${BATS_TEST_TMPDIR}/gum.log"
+  REVAMPED_TEST_GUM="${gum}" REVAMPED_TEST_GUM_LOG="${gum_log}" answers 'Apply them now'
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" REVAMPED_TEST_GUM_LOG="${gum_log}" tool
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -639,12 +639,13 @@ CLEARED='set-option -gq @pomodoro_revamped_status  ; set-option -gq @pomodoro_re
 
 @test "menu - applying with more keys set counts them" {
   # Arrange
-  export REVAMPED_TEST_GUM=1 REVAMPED_TEST_GUM_LOG="${BATS_TEST_TMPDIR}/gum.log"
-  option cancel_key M-c
-  answers 'Apply them now'
+  local gum=1
+  local gum_log="${BATS_TEST_TMPDIR}/gum.log"
+  REVAMPED_TEST_GUM="${gum}" REVAMPED_TEST_GUM_LOG="${gum_log}" option cancel_key M-c
+  REVAMPED_TEST_GUM="${gum}" REVAMPED_TEST_GUM_LOG="${gum_log}" answers 'Apply them now'
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" REVAMPED_TEST_GUM_LOG="${gum_log}" tool
 
   # Assert
   [[ "${output}" == *"Applied. 2 keys are bound."* ]]
@@ -652,13 +653,27 @@ CLEARED='set-option -gq @pomodoro_revamped_status  ; set-option -gq @pomodoro_re
 
 @test "menu - checking the machine from the menu runs doctor" {
   # Arrange
-  export REVAMPED_TEST_GUM=1 REVAMPED_TEST_GUM_LOG="${BATS_TEST_TMPDIR}/gum.log"
-  answers 'Check this machine'
+  local gum=1
+  local gum_log="${BATS_TEST_TMPDIR}/gum.log"
+  REVAMPED_TEST_GUM="${gum}" REVAMPED_TEST_GUM_LOG="${gum_log}" answers 'Check this machine'
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" REVAMPED_TEST_GUM_LOG="${gum_log}" tool
 
   # Assert
   [[ "${status}" -eq 0 ]]
-  grep -q 'notifier' "${REVAMPED_TEST_GUM_LOG}"
+  grep -q 'notifier' "${gum_log}"
+}
+
+@test "status - an icon of several lines is published on one line" {
+  # Arrange
+  local icon=$'one\ntwo'
+  running_since 999400
+
+  # Act
+  POMODORO_REVAMPED_WORK_ICON="${icon}" tool status
+
+  # Assert
+  run sends
+  [[ "${output}" == *'@pomodoro_revamped_status #[fg=red]one two 15:00 [1/4]#[default]'* ]]
 }

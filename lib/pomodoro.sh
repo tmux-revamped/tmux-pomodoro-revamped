@@ -3,9 +3,11 @@
 [ -n "${POMODORO_REVAMPED_POMODORO_LOADED:-}" ] && return 0
 POMODORO_REVAMPED_POMODORO_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/tmux.sh
+. "${REVAMPED_LIB}/tmux.sh"
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
 
 pomodoro_revamped_format() {
@@ -13,24 +15,18 @@ pomodoro_revamped_format() {
 }
 
 pomodoro_revamped_resolve() {
-  env | POMODORO_REVAMPED_ROWS="${POMODORO_REVAMPED_SETTINGS}" POMODORO_REVAMPED_VALUES="$1" awk -v live="${POMODORO_REVAMPED_LIVE}" '
+  pomodoro_revamped_resolve_rows="${POMODORO_REVAMPED_SETTINGS}" pomodoro_revamped_resolve_values="$1" awk -v live="${POMODORO_REVAMPED_LIVE}" "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["POMODORO_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["POMODORO_REVAMPED_VALUES"], given, "\t")
+      count = split(ENVIRON["pomodoro_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["pomodoro_revamped_resolve_values"], given, "\t")
       for (i = 1; i <= count; i++) {
         at = index(rows[i], "\t")
         if (at == 0) { at = length(rows[i]) + 1 }
         name[i] = substr(rows[i], 1, at - 1)
-        value[i] = (given[i] != "") ? given[i] : substr(rows[i], at + 1)
-        want["POMODORO_REVAMPED_" toupper(name[i])] = i
+        value[i] = (given[i] != "") ? given[i] : revamped_encode(substr(rows[i], at + 1))
+        key = "POMODORO_REVAMPED_" toupper(name[i])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
-    }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) { value[want[key]] = substr($0, at + 1) }
-    }
-    END {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
@@ -39,17 +35,16 @@ pomodoro_revamped_resolve() {
 }
 
 pomodoro_revamped_setting_rows() {
-  pomodoro_revamped_setting_rows_format=$(pomodoro_revamped_format)
-  pomodoro_revamped_setting_rows_live=$(tmux display-message -p "${pomodoro_revamped_setting_rows_format}" 2>/dev/null) || pomodoro_revamped_setting_rows_live=""
+  pomodoro_revamped_setting_rows_format=$(pomodoro_revamped_format) || return
+  pomodoro_revamped_setting_rows_live=$(revamped_tmux_fields "${pomodoro_revamped_setting_rows_format}") || return
   pomodoro_revamped_resolve "${pomodoro_revamped_setting_rows_live}"
 }
 
 pomodoro_revamped_load() {
-  pomodoro_revamped_load_values=$(pomodoro_revamped_setting_rows)
+  pomodoro_revamped_load_values=$(pomodoro_revamped_setting_rows) || return
   while IFS='	' read -r pomodoro_revamped_load_name pomodoro_revamped_load_value; do
-    IFS= read -r "POMODORO_REVAMPED_S_${pomodoro_revamped_load_name}" <<EOF
-${pomodoro_revamped_load_value}
-EOF
+    revamped_tmux_decode "${pomodoro_revamped_load_value}" || return
+    eval "POMODORO_REVAMPED_S_${pomodoro_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${pomodoro_revamped_load_values}
 EOF
@@ -79,7 +74,8 @@ pomodoro_revamped_emit() {
     *\;) pomodoro_revamped_emit_arg="${pomodoro_revamped_emit_arg%;}\\;" ;;
     *) ;;
     esac
-    POMODORO_REVAMPED_PLAN="${POMODORO_REVAMPED_PLAN}${pomodoro_revamped_emit_arg:-${POMODORO_REVAMPED_EMPTY}}
+    revamped_tmux_word "${pomodoro_revamped_emit_arg}"
+    POMODORO_REVAMPED_PLAN="${POMODORO_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${POMODORO_REVAMPED_EMPTY}}
 "
   done
   POMODORO_REVAMPED_PLAN="${POMODORO_REVAMPED_PLAN}
@@ -105,7 +101,8 @@ pomodoro_revamped_send() {
     [ -z "${pomodoro_revamped_send_sep}" ] || set -- "$@" "${pomodoro_revamped_send_sep}"
     pomodoro_revamped_send_sep=""
     [ "${pomodoro_revamped_send_line}" != "${POMODORO_REVAMPED_EMPTY}" ] || pomodoro_revamped_send_line=""
-    set -- "$@" "${pomodoro_revamped_send_line}"
+    revamped_tmux_unword "${pomodoro_revamped_send_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${POMODORO_REVAMPED_PLAN}
 PLAN
@@ -119,7 +116,8 @@ pomodoro_revamped_send_each() {
   while IFS= read -r pomodoro_revamped_send_each_line; do
     if [ -n "${pomodoro_revamped_send_each_line}" ]; then
       [ "${pomodoro_revamped_send_each_line}" != "${POMODORO_REVAMPED_EMPTY}" ] || pomodoro_revamped_send_each_line=""
-      set -- "$@" "${pomodoro_revamped_send_each_line}"
+      revamped_tmux_unword "${pomodoro_revamped_send_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -137,22 +135,22 @@ pomodoro_revamped_deliver() {
 }
 
 pomodoro_revamped_lines() {
-  printf '%s' "${POMODORO_REVAMPED_PLAN}" | awk -v empty="${POMODORO_REVAMPED_EMPTY}" '$0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${POMODORO_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${POMODORO_REVAMPED_EMPTY}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } $0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 pomodoro_revamped_json() {
-  printf '%s' "${POMODORO_REVAMPED_PLAN}" | awk -v empty="${POMODORO_REVAMPED_EMPTY}" '
-    function quote(s,    out, i, c) {
+  printf '%s' "${POMODORO_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${POMODORO_REVAMPED_EMPTY}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
     $0 == empty { $0 = "" }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"
@@ -165,7 +163,7 @@ pomodoro_revamped_bindings() {
 }
 
 pomodoro_revamped_setting_name() {
-  pomodoro_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  pomodoro_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${POMODORO_REVAMPED_NAMES} " in
   *" ${pomodoro_revamped_setting_name_raw} "*) printf '%s\n' "${pomodoro_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;
@@ -315,8 +313,10 @@ pomodoro_revamped_counts() {
   pomodoro_revamped_counts_ifs="${IFS}"
   IFS=,
   set -f
-  # shellcheck disable=SC2086
-  set -- ${POMODORO_REVAMPED_S_week_counts:-0,0,0,0,0,0,0}
+  set --
+  for pomodoro_revamped_counts_day in ${POMODORO_REVAMPED_S_week_counts:-0,0,0,0,0,0,0}; do
+    set -- "$@" "${pomodoro_revamped_counts_day}"
+  done
   set +f
   IFS="${pomodoro_revamped_counts_ifs}"
   pomodoro_revamped_counts_slot=$((((POMODORO_REVAMPED_NOW / POMODORO_REVAMPED_DAY) % 7 + 4) % 7))
@@ -412,8 +412,8 @@ EOF
 
 pomodoro_revamped_notify() {
   [ "${POMODORO_REVAMPED_S_notify}" = 1 ] || return 0
-  # shellcheck source=SCRIPTDIR/notify.sh
-  . "${REVAMPED_LIB}/notify.sh"
+  # shellcheck source=SCRIPTDIR/../lib/notify.sh
+  . "${REVAMPED_LIB}/notify.sh" || return
   revamped_notify_send "${POMODORO_REVAMPED_TITLE}" "$1"
 }
 
@@ -455,7 +455,7 @@ pomodoro_revamped_transition() {
   [ -n "${POMODORO_REVAMPED_S_last_phase}" ] || return 0
   if [ "${POMODORO_REVAMPED_S_last_phase}" = work ]; then
     pomodoro_revamped_transition_day=$((POMODORO_REVAMPED_NOW / POMODORO_REVAMPED_DAY))
-    POMODORO_REVAMPED_S_week_counts=$(pomodoro_revamped_week_record "${POMODORO_REVAMPED_S_week_counts:-0,0,0,0,0,0,0}" "${POMODORO_REVAMPED_S_week_day}" "${pomodoro_revamped_transition_day}")
+    POMODORO_REVAMPED_S_week_counts=$(pomodoro_revamped_week_record "${POMODORO_REVAMPED_S_week_counts:-0,0,0,0,0,0,0}" "${POMODORO_REVAMPED_S_week_day}" "${pomodoro_revamped_transition_day}") || return
     pomodoro_revamped_emit set-option -gq @pomodoro_revamped_week_counts "${POMODORO_REVAMPED_S_week_counts}"
     pomodoro_revamped_emit set-option -gq @pomodoro_revamped_week_day "${pomodoro_revamped_transition_day}"
   fi
@@ -515,7 +515,8 @@ pomodoro_revamped_render() {
 }
 
 pomodoro_revamped_publish() {
-  pomodoro_revamped_emit set-option -gq @pomodoro_revamped_status "${POMODORO_REVAMPED_SEGMENT}"
+  revamped_tmux_swap "${REVAMPED_TMUX_NEWLINE}" ' ' "${POMODORO_REVAMPED_SEGMENT}"
+  pomodoro_revamped_emit set-option -gq @pomodoro_revamped_status "${REVAMPED_TMUX_VALUE}"
   pomodoro_revamped_emit set-option -gq @pomodoro_revamped_phase "${POMODORO_REVAMPED_PHASE}"
   pomodoro_revamped_emit set-option -gq @pomodoro_revamped_remaining "${POMODORO_REVAMPED_REMAINING}"
   pomodoro_revamped_emit set-option -gq @pomodoro_revamped_fraction "${POMODORO_REVAMPED_PERCENT}"
@@ -537,15 +538,15 @@ pomodoro_revamped_idle() {
 }
 
 pomodoro_revamped_status() {
-  pomodoro_revamped_load
+  pomodoro_revamped_load || return
   pomodoro_revamped_now
   POMODORO_REVAMPED_PLAN=""
   if ! pomodoro_revamped_current; then
-    pomodoro_revamped_idle
+    pomodoro_revamped_idle || return
     return 0
   fi
-  pomodoro_revamped_transition
-  pomodoro_revamped_warn
+  pomodoro_revamped_transition || return
+  pomodoro_revamped_warn || return
   pomodoro_revamped_counts
   pomodoro_revamped_render
   pomodoro_revamped_publish
@@ -554,13 +555,13 @@ pomodoro_revamped_status() {
 }
 
 pomodoro_revamped_begin() {
-  pomodoro_revamped_load
+  pomodoro_revamped_load || return
   pomodoro_revamped_now
   POMODORO_REVAMPED_PLAN=""
 }
 
 pomodoro_revamped_toggle() {
-  pomodoro_revamped_begin
+  pomodoro_revamped_begin || return
   case "${POMODORO_REVAMPED_S_state}" in
   running)
     pomodoro_revamped_emit set-option -gq @pomodoro_revamped_state paused
@@ -595,7 +596,7 @@ pomodoro_revamped_cancel() {
 }
 
 pomodoro_revamped_skip() {
-  pomodoro_revamped_begin
+  pomodoro_revamped_begin || return
   pomodoro_revamped_current || return 0
   pomodoro_revamped_number "${POMODORO_REVAMPED_S_start}" 0
   pomodoro_revamped_emit set-option -gq @pomodoro_revamped_start $((POMODORO_REVAMPED_NUMBER - POMODORO_REVAMPED_REMAINING))
@@ -603,7 +604,7 @@ pomodoro_revamped_skip() {
 }
 
 pomodoro_revamped_restart() {
-  pomodoro_revamped_begin
+  pomodoro_revamped_begin || return
   pomodoro_revamped_current || return 0
   pomodoro_revamped_number "${POMODORO_REVAMPED_S_start}" 0
   pomodoro_revamped_emit set-option -gq @pomodoro_revamped_start $((POMODORO_REVAMPED_NUMBER + POMODORO_REVAMPED_LENGTH - POMODORO_REVAMPED_REMAINING))
@@ -616,7 +617,7 @@ pomodoro_revamped_job_quote() {
 }
 
 pomodoro_revamped_carried() {
-  pomodoro_revamped_carried_set=$(env | sed -n 's/^POMODORO_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p')
+  pomodoro_revamped_carried_set=$(env | sed -n 's/^POMODORO_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${pomodoro_revamped_carried_set}" ] || return 0
   printf '%s\n' "${pomodoro_revamped_carried_set}" | POMODORO_REVAMPED_WANTED="${POMODORO_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["POMODORO_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -639,13 +640,13 @@ pomodoro_revamped_carried() {
 
 pomodoro_revamped_tools() {
   pomodoro_revamped_tools_path="${REVAMPED_LIB%/lib}/bin/pomodoro-revamped"
-  POMODORO_REVAMPED_TOOL=$(pomodoro_revamped_literal "${pomodoro_revamped_tools_path}")
-  POMODORO_REVAMPED_JOB=$(pomodoro_revamped_job_quote "${pomodoro_revamped_tools_path}")
-  pomodoro_revamped_tools_rows=$(pomodoro_revamped_carried)
+  POMODORO_REVAMPED_TOOL=$(pomodoro_revamped_literal "${pomodoro_revamped_tools_path}") || return
+  POMODORO_REVAMPED_JOB=$(pomodoro_revamped_job_quote "${pomodoro_revamped_tools_path}") || return
+  pomodoro_revamped_tools_rows=$(pomodoro_revamped_carried) || return
   while IFS='	' read -r pomodoro_revamped_tools_flag pomodoro_revamped_tools_value; do
     [ -n "${pomodoro_revamped_tools_flag}" ] || continue
-    POMODORO_REVAMPED_TOOL="${POMODORO_REVAMPED_TOOL} --${pomodoro_revamped_tools_flag} $(pomodoro_revamped_literal "${pomodoro_revamped_tools_value}")"
-    POMODORO_REVAMPED_JOB="${POMODORO_REVAMPED_JOB} --${pomodoro_revamped_tools_flag} $(pomodoro_revamped_job_quote "${pomodoro_revamped_tools_value}")"
+    POMODORO_REVAMPED_TOOL="${POMODORO_REVAMPED_TOOL} --${pomodoro_revamped_tools_flag} $(pomodoro_revamped_literal "${pomodoro_revamped_tools_value}")" || return
+    POMODORO_REVAMPED_JOB="${POMODORO_REVAMPED_JOB} --${pomodoro_revamped_tools_flag} $(pomodoro_revamped_job_quote "${pomodoro_revamped_tools_value}")" || return
   done <<EOF
 ${pomodoro_revamped_tools_rows}
 EOF
@@ -674,7 +675,7 @@ pomodoro_revamped_plan_keys() {
   pomodoro_revamped_bind "${POMODORO_REVAMPED_S_cancel_key}" "Cancel" run-shell "${POMODORO_REVAMPED_TOOL} cancel"
   pomodoro_revamped_bind "${POMODORO_REVAMPED_S_skip_key}" "Skip phase" run-shell "${POMODORO_REVAMPED_TOOL} skip"
   pomodoro_revamped_bind "${POMODORO_REVAMPED_S_restart_key}" "Restart phase" run-shell "${POMODORO_REVAMPED_TOOL} restart"
-  pomodoro_revamped_plan_keys_tool=$(pomodoro_revamped_tmux_string "${POMODORO_REVAMPED_TOOL}")
+  pomodoro_revamped_plan_keys_tool=$(pomodoro_revamped_tmux_string "${POMODORO_REVAMPED_TOOL}") || return
   pomodoro_revamped_bind "${POMODORO_REVAMPED_S_menu_key}" "Pomodoro menu" display-menu -T "${POMODORO_REVAMPED_TITLE}" "Start / Pause" "" "run-shell \"${pomodoro_revamped_plan_keys_tool} toggle\"" "Skip phase" "" "run-shell \"${pomodoro_revamped_plan_keys_tool} skip\"" "Restart phase" "" "run-shell \"${pomodoro_revamped_plan_keys_tool} restart\"" Cancel "" "run-shell \"${pomodoro_revamped_plan_keys_tool} cancel\""
   pomodoro_revamped_bind "${POMODORO_REVAMPED_S_help_key}" "Pomodoro help" display-popup -E -w 90% -h 90% "if command -v less >/dev/null 2>&1; then ${POMODORO_REVAMPED_TOOL} help | less; else ${POMODORO_REVAMPED_TOOL} help; read -r pomodoro_revamped_wait; fi"
 }
@@ -683,7 +684,7 @@ pomodoro_revamped_plan_status() {
   for pomodoro_revamped_plan_status_option in status-left status-right; do
     pomodoro_revamped_plan_status_now=$(tmux show-option -gqv "${pomodoro_revamped_plan_status_option}" 2>/dev/null) || pomodoro_revamped_plan_status_now=""
     case "${pomodoro_revamped_plan_status_now}" in
-    *"${POMODORO_REVAMPED_PLACEHOLDER}"*) pomodoro_revamped_plan_status_new=$(pomodoro_revamped_replaced "${pomodoro_revamped_plan_status_now}" "#(${POMODORO_REVAMPED_JOB} status)") ;;
+    *"${POMODORO_REVAMPED_PLACEHOLDER}"*) pomodoro_revamped_plan_status_new=$(pomodoro_revamped_replaced "${pomodoro_revamped_plan_status_now}" "#(${POMODORO_REVAMPED_JOB} status)") || return ;;
     *) continue ;;
     esac
     pomodoro_revamped_emit set-option -gq "${pomodoro_revamped_plan_status_option}" "${pomodoro_revamped_plan_status_new}"
@@ -691,19 +692,19 @@ pomodoro_revamped_plan_status() {
 }
 
 pomodoro_revamped_plan() {
-  pomodoro_revamped_load
+  pomodoro_revamped_load || return
   pomodoro_revamped_plan_raw=$(tmux -V 2>/dev/null) || pomodoro_revamped_plan_raw=""
-  POMODORO_REVAMPED_TMUX=$(pomodoro_revamped_parse_version "${pomodoro_revamped_plan_raw}")
+  POMODORO_REVAMPED_TMUX=$(pomodoro_revamped_parse_version "${pomodoro_revamped_plan_raw}") || return
   POMODORO_REVAMPED_NOTES=0
   ! pomodoro_revamped_version_ge "${POMODORO_REVAMPED_TMUX}" "${POMODORO_REVAMPED_NOTES_SINCE}" || POMODORO_REVAMPED_NOTES=1
-  pomodoro_revamped_tools
-  POMODORO_REVAMPED_KEYS=$(pomodoro_revamped_held)
+  pomodoro_revamped_tools || return
+  POMODORO_REVAMPED_KEYS=$(pomodoro_revamped_held) || return
   POMODORO_REVAMPED_PLAN="" POMODORO_REVAMPED_SKIPPED="" POMODORO_REVAMPED_BOUND=""
-  pomodoro_revamped_plan_keys
+  pomodoro_revamped_plan_keys || return
   pomodoro_revamped_plan_status
 }
 
 pomodoro_revamped_apply() {
-  pomodoro_revamped_plan
+  pomodoro_revamped_plan || return
   pomodoro_revamped_deliver
 }

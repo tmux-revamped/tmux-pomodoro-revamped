@@ -1,12 +1,11 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/pomodoro_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - a number drops its leading zeros and junk takes the fallback" {
   # Arrange
-  local script='for given in 007 abc "" 0 12x 000; do pomodoro_revamped_number "${given}" 5; printf "%s\n" "${POMODORO_REVAMPED_NUMBER}"; done'
+  local script="for given in 007 abc \"\" 0 12x 000; do pomodoro_revamped_number \"\${given}\" 5; printf \"%s\\n\" \"\${POMODORO_REVAMPED_NUMBER}\"; done"
 
   # Act
   lib_run pomodoro "${script}"
@@ -17,7 +16,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - durations come from the settings in seconds, with junk and zero rounds on the defaults" {
   # Arrange
-  local script='POMODORO_REVAMPED_S_work=50 POMODORO_REVAMPED_S_break=x POMODORO_REVAMPED_S_long_break=020 POMODORO_REVAMPED_S_intervals=0; pomodoro_revamped_durations; printf "%s %s %s %s\n" "${POMODORO_REVAMPED_WORK_SECONDS}" "${POMODORO_REVAMPED_BREAK_SECONDS}" "${POMODORO_REVAMPED_LONG_SECONDS}" "${POMODORO_REVAMPED_ROUNDS}"'
+  local script="POMODORO_REVAMPED_S_work=50 POMODORO_REVAMPED_S_break=x POMODORO_REVAMPED_S_long_break=020 POMODORO_REVAMPED_S_intervals=0; pomodoro_revamped_durations; printf \"%s %s %s %s\\n\" \"\${POMODORO_REVAMPED_WORK_SECONDS}\" \"\${POMODORO_REVAMPED_BREAK_SECONDS}\" \"\${POMODORO_REVAMPED_LONG_SECONDS}\" \"\${POMODORO_REVAMPED_ROUNDS}\""
 
   # Act
   lib_run pomodoro "${script}"
@@ -28,7 +27,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - more rounds than the cap are held at the cap" {
   # Arrange
-  local script='POMODORO_REVAMPED_S_intervals=5000; pomodoro_revamped_durations; printf "%s\n" "${POMODORO_REVAMPED_ROUNDS}"'
+  local script="POMODORO_REVAMPED_S_intervals=5000; pomodoro_revamped_durations; printf \"%s\\n\" \"\${POMODORO_REVAMPED_ROUNDS}\""
 
   # Act
   lib_run pomodoro "${script}"
@@ -39,7 +38,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - the phase walks work and breaks, reaches the long break after the last work and wraps" {
   # Arrange
-  local script='pomodoro_revamped_durations; for spent in 0 1499 1500 1799 1800 5399 5400 6900 7799 7800; do pomodoro_revamped_at "${spent}"; pomodoro_revamped_length; printf "%s %s %s %s\n" "${POMODORO_REVAMPED_PHASE}" "${POMODORO_REVAMPED_REMAINING}" "${POMODORO_REVAMPED_INDEX}" "${POMODORO_REVAMPED_LENGTH}"; done'
+  local script="pomodoro_revamped_durations; for spent in 0 1499 1500 1799 1800 5399 5400 6900 7799 7800; do pomodoro_revamped_at \"\${spent}\"; pomodoro_revamped_length; printf \"%s %s %s %s\\n\" \"\${POMODORO_REVAMPED_PHASE}\" \"\${POMODORO_REVAMPED_REMAINING}\" \"\${POMODORO_REVAMPED_INDEX}\" \"\${POMODORO_REVAMPED_LENGTH}\"; done"
 
   # Act
   lib_run pomodoro "${script}"
@@ -59,7 +58,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - a round of no length stays on the first work period" {
   # Arrange
-  local script='POMODORO_REVAMPED_S_work=0 POMODORO_REVAMPED_S_break=0 POMODORO_REVAMPED_S_long_break=0; pomodoro_revamped_durations; pomodoro_revamped_at 5; printf "%s %s %s\n" "${POMODORO_REVAMPED_PHASE}" "${POMODORO_REVAMPED_REMAINING}" "${POMODORO_REVAMPED_INDEX}"'
+  local script="POMODORO_REVAMPED_S_work=0 POMODORO_REVAMPED_S_break=0 POMODORO_REVAMPED_S_long_break=0; pomodoro_revamped_durations; pomodoro_revamped_at 5; printf \"%s %s %s\\n\" \"\${POMODORO_REVAMPED_PHASE}\" \"\${POMODORO_REVAMPED_REMAINING}\" \"\${POMODORO_REVAMPED_INDEX}\""
 
   # Act
   lib_run pomodoro "${script}"
@@ -85,7 +84,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   option start 999000
   option paused_total 100
   option paused_at 999800
-  local script='pomodoro_revamped_load; pomodoro_revamped_now; pomodoro_revamped_current; printf "%s %s\n" "${POMODORO_REVAMPED_PHASE}" "${POMODORO_REVAMPED_REMAINING}"; POMODORO_REVAMPED_S_start=2000000; pomodoro_revamped_current; printf "%s %s\n" "${POMODORO_REVAMPED_PHASE}" "${POMODORO_REVAMPED_REMAINING}"; POMODORO_REVAMPED_S_state=running POMODORO_REVAMPED_S_start=999000; pomodoro_revamped_current; printf "%s %s\n" "${POMODORO_REVAMPED_PHASE}" "${POMODORO_REVAMPED_REMAINING}"'
+  local script="pomodoro_revamped_load; pomodoro_revamped_now; pomodoro_revamped_current; printf \"%s %s\\n\" \"\${POMODORO_REVAMPED_PHASE}\" \"\${POMODORO_REVAMPED_REMAINING}\"; POMODORO_REVAMPED_S_start=2000000; pomodoro_revamped_current; printf \"%s %s\\n\" \"\${POMODORO_REVAMPED_PHASE}\" \"\${POMODORO_REVAMPED_REMAINING}\"; POMODORO_REVAMPED_S_state=running POMODORO_REVAMPED_S_start=999000; pomodoro_revamped_current; printf \"%s %s\\n\" \"\${POMODORO_REVAMPED_PHASE}\" \"\${POMODORO_REVAMPED_REMAINING}\""
 
   # Act
   lib_run pomodoro "${script}"
@@ -98,7 +97,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - the percent done is whole and guarded at both ends" {
   # Arrange
-  local script='for pair in "1500 1500" "1500 750" "1500 0" "1500 -5" "1500 9999" "0 10"; do set -- ${pair}; pomodoro_revamped_percent "$1" "$2"; printf "%s\n" "${POMODORO_REVAMPED_PERCENT}"; done'
+  local script="for pair in \"1500 1500\" \"1500 750\" \"1500 0\" \"1500 -5\" \"1500 9999\" \"0 10\"; do set -- \${pair}; pomodoro_revamped_percent \"\$1\" \"\$2\"; printf \"%s\\n\" \"\${POMODORO_REVAMPED_PERCENT}\"; done"
 
   # Act
   lib_run pomodoro "${script}"
@@ -109,7 +108,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - the bar fills in proportion, with the glyphs and width the settings give" {
   # Arrange
-  local script='pomodoro_revamped_bar 50; printf "[%s]\n" "${POMODORO_REVAMPED_BAR}"; POMODORO_REVAMPED_S_progress_width=4 POMODORO_REVAMPED_S_bar_filled== POMODORO_REVAMPED_S_bar_empty=.; pomodoro_revamped_bar 75; printf "[%s]\n" "${POMODORO_REVAMPED_BAR}"; POMODORO_REVAMPED_S_progress_width=0; pomodoro_revamped_bar 75; printf "[%s]\n" "${POMODORO_REVAMPED_BAR}"; POMODORO_REVAMPED_S_progress_width=9999; pomodoro_revamped_bar 0; printf "%s\n" "${#POMODORO_REVAMPED_BAR}"'
+  local script="pomodoro_revamped_bar 50; printf \"[%s]\\n\" \"\${POMODORO_REVAMPED_BAR}\"; POMODORO_REVAMPED_S_progress_width=4 POMODORO_REVAMPED_S_bar_filled== POMODORO_REVAMPED_S_bar_empty=.; pomodoro_revamped_bar 75; printf \"[%s]\\n\" \"\${POMODORO_REVAMPED_BAR}\"; POMODORO_REVAMPED_S_progress_width=0; pomodoro_revamped_bar 75; printf \"[%s]\\n\" \"\${POMODORO_REVAMPED_BAR}\"; POMODORO_REVAMPED_S_progress_width=9999; pomodoro_revamped_bar 0; printf \"%s\\n\" \"\${#POMODORO_REVAMPED_BAR}\""
 
   # Act
   lib_run pomodoro "${script}"
@@ -123,7 +122,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - the week is drawn against its busiest day and today is read from its slot" {
   # Arrange
-  local script='POMODORO_REVAMPED_NOW=1000000 POMODORO_REVAMPED_S_week_counts=0,1,2,3,4,5,7; pomodoro_revamped_counts; printf "%s %s\n" "${POMODORO_REVAMPED_WEEK}" "${POMODORO_REVAMPED_TODAY}"; POMODORO_REVAMPED_S_week_counts=6,7,x,0,0,0,0; pomodoro_revamped_counts; printf "%s %s\n" "${POMODORO_REVAMPED_WEEK}" "${POMODORO_REVAMPED_TODAY}"; POMODORO_REVAMPED_S_week_counts=; pomodoro_revamped_counts; printf "%s %s\n" "${POMODORO_REVAMPED_WEEK}" "${POMODORO_REVAMPED_TODAY}"'
+  local script="POMODORO_REVAMPED_NOW=1000000 POMODORO_REVAMPED_S_week_counts=0,1,2,3,4,5,7; pomodoro_revamped_counts; printf \"%s %s\\n\" \"\${POMODORO_REVAMPED_WEEK}\" \"\${POMODORO_REVAMPED_TODAY}\"; POMODORO_REVAMPED_S_week_counts=6,7,x,0,0,0,0; pomodoro_revamped_counts; printf \"%s %s\\n\" \"\${POMODORO_REVAMPED_WEEK}\" \"\${POMODORO_REVAMPED_TODAY}\"; POMODORO_REVAMPED_S_week_counts=; pomodoro_revamped_counts; printf \"%s %s\\n\" \"\${POMODORO_REVAMPED_WEEK}\" \"\${POMODORO_REVAMPED_TODAY}\""
 
   # Act
   lib_run pomodoro "${script}"
@@ -153,7 +152,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 @test "pomodoro - the clock asks date by -r, then by -d, and shows question marks when neither answers" {
   # Arrange
   clock 09:05
-  local script='pomodoro_revamped_clock 1000000; : >"${FAKE}/no-r"; pomodoro_revamped_clock 1000000; : >"${FAKE}/no-d"; pomodoro_revamped_clock 1000000'
+  local script="pomodoro_revamped_clock 1000000; : >\"\${FAKE}/no-r\"; pomodoro_revamped_clock 1000000; : >\"\${FAKE}/no-d\"; pomodoro_revamped_clock 1000000"
 
   # Act
   lib_run pomodoro "${script}"
@@ -166,7 +165,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - a time of day becomes minutes, leading zeros and all, and anything else is refused" {
   # Arrange
-  local script='for given in 08:05 9:30 23:59 0:00 8h 12:5 "" 123:00; do pomodoro_revamped_minutes "${given}" && printf "%s\n" "${POMODORO_REVAMPED_MINUTES}" || printf "refused\n"; done'
+  local script="for given in 08:05 9:30 23:59 0:00 8h 12:5 \"\" 123:00; do pomodoro_revamped_minutes \"\${given}\" && printf \"%s\\n\" \"\${POMODORO_REVAMPED_MINUTES}\" || printf \"refused\\n\"; done"
 
   # Act
   lib_run pomodoro "${script}"
@@ -177,7 +176,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - quiet hours cover a window in one day and one that wraps past midnight" {
   # Arrange
-  local script='quiet() { POMODORO_REVAMPED_S_quiet_hours="$2"; printf "%s\n" "$1" >"${FAKE}/clock"; pomodoro_revamped_quiet && printf "quiet\n" || printf "loud\n"; }; quiet 10:30 09:00-12:00; quiet 12:00 09:00-12:00; quiet 08:59 09:00-12:00; quiet 23:10 22:00-08:00; quiet 07:59 22:00-08:00; quiet 12:00 22:00-08:00'
+  local script="quiet() { POMODORO_REVAMPED_S_quiet_hours=\"\$2\"; printf \"%s\\n\" \"\$1\" >\"\${FAKE}/clock\"; pomodoro_revamped_quiet && printf \"quiet\\n\" || printf \"loud\\n\"; }; quiet 10:30 09:00-12:00; quiet 12:00 09:00-12:00; quiet 08:59 09:00-12:00; quiet 23:10 22:00-08:00; quiet 07:59 22:00-08:00; quiet 12:00 22:00-08:00"
 
   # Act
   lib_run pomodoro "${script}"
@@ -188,7 +187,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - quiet hours that cannot be read are never quiet" {
   # Arrange
-  local script='quiet() { POMODORO_REVAMPED_S_quiet_hours="$2"; printf "%s\n" "$1" >"${FAKE}/clock"; pomodoro_revamped_quiet && printf "quiet\n" || printf "loud\n"; }; quiet 10:30 ""; quiet 10:30 always; quiet 10:30 nine-12:00; quiet 10:30 09:00-noon; quiet now 09:00-12:00'
+  local script="quiet() { POMODORO_REVAMPED_S_quiet_hours=\"\$2\"; printf \"%s\\n\" \"\$1\" >\"\${FAKE}/clock\"; pomodoro_revamped_quiet && printf \"quiet\\n\" || printf \"loud\\n\"; }; quiet 10:30 \"\"; quiet 10:30 always; quiet 10:30 nine-12:00; quiet 10:30 09:00-noon; quiet now 09:00-12:00"
 
   # Act
   lib_run pomodoro "${script}"
@@ -202,7 +201,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   option work 30
   option break 7
   export POMODORO_REVAMPED_BREAK=9
-  local script='pomodoro_revamped_load; printf "%s %s %s [%s] [%s]\n" "${POMODORO_REVAMPED_S_work}" "${POMODORO_REVAMPED_S_break}" "${POMODORO_REVAMPED_S_long_break}" "${POMODORO_REVAMPED_S_pause_text}" "${POMODORO_REVAMPED_S_state}"'
+  local script="pomodoro_revamped_load; printf \"%s %s %s [%s] [%s]\\n\" \"\${POMODORO_REVAMPED_S_work}\" \"\${POMODORO_REVAMPED_S_break}\" \"\${POMODORO_REVAMPED_S_long_break}\" \"\${POMODORO_REVAMPED_S_pause_text}\" \"\${POMODORO_REVAMPED_S_state}\""
 
   # Act
   lib_run pomodoro "${script}"
@@ -214,7 +213,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 @test "pomodoro - the settings and the timer's state are read in one tmux call" {
   # Arrange
   running_since 999000
-  local script='pomodoro_revamped_load; printf "%s %s\n" "${POMODORO_REVAMPED_S_state}" "${POMODORO_REVAMPED_S_start}"'
+  local script="pomodoro_revamped_load; printf \"%s %s\\n\" \"\${POMODORO_REVAMPED_S_state}\" \"\${POMODORO_REVAMPED_S_start}\""
 
   # Act
   lib_run pomodoro "${script}"
@@ -242,7 +241,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - a path is quoted for a shell, with a hash and a percent sign doubled for the status line and the hash hidden from a popup" {
   # Arrange
-  local script='pomodoro_revamped_job_quote "/a b/it'"'"'s #1 50%/tool"; pomodoro_revamped_literal "/a b/it'"'"'s #1 50%/tool"; pomodoro_revamped_tmux_string "say \"\$HOME\" \\ end"'
+  local script='pomodoro_revamped_job_quote "/a b/it'"'"'s #1 50%/tool"; pomodoro_revamped_literal "/a b/it'"'s #1 50%/tool\"; pomodoro_revamped_tmux_string \"say \\\"\\\$HOME\\\" \\\\ end\""
 
   # Act
   lib_run pomodoro "${script}"
@@ -250,12 +249,12 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   # Assert
   [[ "${lines[0]}" == "'/a b/it'\\''s ##1 50%%/tool'" ]]
   [[ "${lines[1]}" == "'/a b/it'\\''s '\"\$(printf '%b' '\\0043')\"'1 50%/tool'" ]]
-  [[ "${lines[2]}" == 'say \"\$HOME\" \\ end' ]]
+  [[ "${lines[2]}" == "say \\\"\\\$HOME\\\" \\\\ end" ]]
 }
 
 @test "pomodoro - a long option names its setting, and an unknown one names nothing" {
   # Arrange
-  local script='for given in --show-progress --work --bogus --state; do printf "[%s]\n" "$(pomodoro_revamped_setting_name "${given}")"; done'
+  local script="for given in --show-progress --work --bogus --state; do printf \"[%s]\\n\" \"\$(pomodoro_revamped_setting_name \"\${given}\")\"; done"
 
   # Act
   lib_run pomodoro "${script}"
@@ -266,7 +265,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
 
 @test "pomodoro - a tmux version is read out of its banner and compared part by part" {
   # Arrange
-  local script='for banner in "tmux 3.6a" "tmux next-3.7" "nonsense"; do printf "[%s]" "$(pomodoro_revamped_parse_version "${banner}")"; done; for pair in "3.6 3.2" "3.2 3.2" "3.1 3.2" "4.0 3.2" "2.9 3.2" " 3.2" "x 3.2"; do if pomodoro_revamped_version_ge ${pair}; then printf y; else printf n; fi; done'
+  local script="for banner in \"tmux 3.6a\" \"tmux next-3.7\" \"nonsense\"; do printf \"[%s]\" \"\$(pomodoro_revamped_parse_version \"\${banner}\")\"; done; for pair in \"3.6 3.2\" \"3.2 3.2\" \"3.1 3.2\" \"4.0 3.2\" \"2.9 3.2\" \" 3.2\" \"x 3.2\"; do if pomodoro_revamped_version_ge \${pair}; then printf y; else printf n; fi; done"
 
   # Act
   lib_run pomodoro "${script}"

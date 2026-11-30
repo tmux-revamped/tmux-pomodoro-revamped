@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/pomodoro_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
@@ -91,7 +90,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   printf '%s\n' 'bind-key    -T prefix M-s     run-shell foo' >"${FAKE}/keys"
 
   # Act
-  lib_run pomodoro 'pomodoro_revamped_plan; pomodoro_revamped_lines; printf "skipped=%s\n" "${POMODORO_REVAMPED_SKIPPED}"'
+  lib_run pomodoro "pomodoro_revamped_plan; pomodoro_revamped_lines; printf \"skipped=%s\\n\" \"\${POMODORO_REVAMPED_SKIPPED}\""
 
   # Assert
   [[ "${output}" == "skipped=M-s" ]]
@@ -132,7 +131,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   option skip_key M-c
 
   # Act
-  lib_run pomodoro 'pomodoro_revamped_plan; pomodoro_revamped_lines; printf "skipped=%s\n" "${POMODORO_REVAMPED_SKIPPED}"'
+  lib_run pomodoro "pomodoro_revamped_plan; pomodoro_revamped_lines; printf \"skipped=%s\\n\" \"\${POMODORO_REVAMPED_SKIPPED}\""
 
   # Assert
   [[ "${#lines[@]}" -eq 3 ]]
@@ -173,7 +172,9 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   # Arrange
   local t
   t=$(tool_path)
-  export POMODORO_REVAMPED_WORK=50 POMODORO_REVAMPED_TOGGLE_KEY=T POMODORO_REVAMPED_THEME=mono
+  export POMODORO_REVAMPED_WORK=50
+  export POMODORO_REVAMPED_TOGGLE_KEY=T
+  export POMODORO_REVAMPED_THEME=mono
   var status-right '#{pomodoro_status}'
 
   # Act

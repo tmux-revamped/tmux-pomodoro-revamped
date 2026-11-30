@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -51,7 +50,7 @@ host_lacks() {
 }
 
 notified() {
-  grep -qxF -- "$1" "${BATS_TEST_TMPDIR}/notified" 2>/dev/null
+  grep -qxF -- "$1" "${BATS_TEST_TMPDIR:?}/notified" 2>/dev/null
 }
 
 setup() {
@@ -60,8 +59,8 @@ setup() {
   STUBS="${BATS_TEST_TMPDIR}/stubs"
   export HOME="${BATS_TEST_TMPDIR}/home"
   mkdir -p "${HOME}" "${STUBS}"
-  printf '#!/bin/sh\nshift 6\nprintf "%%s|%%s\\n" "$1" "$2" >>"%s"\n' "${BATS_TEST_TMPDIR}/notified" >"${STUBS}/osascript"
-  printf '#!/bin/sh\nshift\nprintf "%%s|%%s\\n" "$1" "$2" >>"%s"\n' "${BATS_TEST_TMPDIR}/notified" >"${STUBS}/notify-send"
+  printf "#!/bin/sh\\nshift 6\\nprintf \"%%s|%%s\\\\n\" \"\$1\" \"\$2\" >>\"%s\"\\n" "${BATS_TEST_TMPDIR}/notified" >"${STUBS}/osascript"
+  printf "#!/bin/sh\\nshift\\nprintf \"%%s|%%s\\\\n\" \"\$1\" \"\$2\" >>\"%s\"\\n" "${BATS_TEST_TMPDIR}/notified" >"${STUBS}/notify-send"
   chmod +x "${STUBS}/osascript" "${STUBS}/notify-send"
   PATH="${STUBS}:${PATH}"
   setup_tmux_server
