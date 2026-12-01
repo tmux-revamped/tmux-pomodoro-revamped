@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.1](https://github.com/tmux-revamped/tmux-pomodoro-revamped/compare/v4.1.0...v4.1.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([3f58818](https://github.com/tmux-revamped/tmux-pomodoro-revamped/commit/3f5881805dc1c7bd98bc03246ccb14df1c059c74))
+
 # [4.1.0](https://github.com/tmux-revamped/tmux-pomodoro-revamped/compare/v4.0.0...v4.1.0) (2026-11-19)
 
 
