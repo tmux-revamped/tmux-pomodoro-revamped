@@ -617,7 +617,8 @@ pomodoro_revamped_job_quote() {
 }
 
 pomodoro_revamped_carried() {
-  pomodoro_revamped_carried_set=$(env | sed -n 's/^POMODORO_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
+  pomodoro_revamped_carried_env=$(env) || pomodoro_revamped_carried_env=""
+  pomodoro_revamped_carried_set=$(printf '%s\n' "${pomodoro_revamped_carried_env}" | sed -n 's/^POMODORO_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${pomodoro_revamped_carried_set}" ] || return 0
   printf '%s\n' "${pomodoro_revamped_carried_set}" | POMODORO_REVAMPED_WANTED="${POMODORO_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["POMODORO_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -653,7 +654,8 @@ EOF
 }
 
 pomodoro_revamped_held() {
-  tmux list-keys -T prefix 2>/dev/null | awk '
+  pomodoro_revamped_held_keys=$(tmux list-keys -T prefix 2>/dev/null) || pomodoro_revamped_held_keys=""
+  printf '%s' "${pomodoro_revamped_held_keys}" | awk '
     {
       at = 2
       if ($at == "-r") { at++ }
