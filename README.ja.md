@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-pomodoro-revamped</h1>
 
-# tmux-pomodoro-revamped
+<div align="center">
 
 <strong>すべての状態をtmuxオプションに保持し、一時ファイルを使わない、tmuxステータスバーのポモドーロタイマーです。</strong>
 
@@ -39,7 +39,7 @@ $ pomodoro-revamped --show-progress 1 status
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン。ヘルプのポップアップにも必要です |
 | `osascript` または `notify-send` | 任意 | macOS や Linux のデスクトップ通知 |
 | `less` | 任意 | ヘルプのキーがヘルプをこの中に表示します。ない場合はポップアップにヘルプ全体を表示し、Enter で閉じます |
@@ -81,7 +81,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 描画のたびに以下のtmuxオプションも書き込むので、テーマや他のプラグインはスクリプトを実行せずに読めます。
 
 | オプション | 値 |
-|:-------|:------|
+| :------- | :------ |
 | `@pomodoro_revamped_status` | 描画したセグメントで、`#{pomodoro_status}`と同じテキストです |
 | `@pomodoro_revamped_phase` | `work`、`break`、`long_break`のいずれかです |
 | `@pomodoro_revamped_remaining` | フェーズの残り秒数です |
@@ -90,7 +90,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 | `@pomodoro_revamped_today` | 今日終えた作業の回数です |
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `pomodoro-revamped apply` | キーを割り当て、プレースホルダーを今すぐ置き換えます。プラグインの読み込み時にエントリーポイントが実行します |
 | `pomodoro-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` で 1 つのオブジェクトを出力します |
 | `pomodoro-revamped toggle` | タイマーを開始、一時停止、再開します |
@@ -108,7 +108,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 オプションはプラグインを読み込む前に`~/.tmux.conf`で設定します。
 
 | オプション | 既定値 | 意味 |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@pomodoro_revamped_work` | `25` | 作業時間、分単位です |
 | `@pomodoro_revamped_break` | `5` | 短い休憩、分単位です |
 | `@pomodoro_revamped_long_break` | `15` | 長い休憩、分単位です |
@@ -121,7 +121,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 | `@pomodoro_revamped_show_finish` | `0` | `1`で`ends HH:MM`を末尾に付けます |
 | `@pomodoro_revamped_show_goal` | `0` | `1`で今日の`done/goal`カウンターを末尾に付けます |
 | `@pomodoro_revamped_goal` | `6` | 1日の作業回数の目標です |
-| `@pomodoro_revamped_pause_text` | ` paused` | 一時停止中に末尾に付けるテキストです |
+| `@pomodoro_revamped_pause_text` | `paused` | 一時停止中に末尾に付けるテキストです |
 | `@pomodoro_revamped_work_color` | `#[fg=red]` | 作業フェーズのスタイルです |
 | `@pomodoro_revamped_break_color` | `#[fg=green]` | 短い休憩のスタイルです |
 | `@pomodoro_revamped_long_break_color` | `#[fg=blue]` | 長い休憩のスタイルです |
@@ -151,7 +151,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 以下のオプションはプラグインが自分で管理します。設定しないでください。
 
 | オプション | 内容 |
-|:-------|:------|
+| :------- | :------ |
 | `@pomodoro_revamped_state` | 停止中は空で、動作中は`running`、一時停止中は`paused`です |
 | `@pomodoro_revamped_start` | タイマーを開始したエポック秒で、スキップとやり直しで動きます |
 | `@pomodoro_revamped_paused_at` | 現在の一時停止が始まったエポック秒で、動作中は`0`です |
@@ -165,7 +165,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 ## キーバインド
 
 | キー | 動作 | オプション |
-|:----|:-------|:-------|
+| :---- | :------- | :------- |
 | `prefix + M-s` | 開始、一時停止、再開 | `@pomodoro_revamped_toggle_key` |
 | 未割り当て | 取り消し | `@pomodoro_revamped_cancel_key` |
 | 未割り当て | 次のフェーズへ進む | `@pomodoro_revamped_skip_key` |
@@ -249,19 +249,19 @@ set -g @pomodoro_revamped_menu_key 'o'
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -288,7 +288,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

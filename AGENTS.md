@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-pomodoro-revamped. What it is
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`pomodoro-revamped.tmux`](pomodoro-revamped.tmux) | The entry point TPM runs: it runs `bin/pomodoro-revamped apply` |
 | [`bin/pomodoro-revamped`](bin/pomodoro-revamped) | The command: `apply`, `list`, `toggle`, `skip`, `restart`, `cancel`, `status`, `doctor`, `version`, `help` and the menu. `apply`, `status` and the actions run without loading the interface modules |
 | [`lib/pomodoro.sh`](lib/pomodoro.sh) | Reading the settings and the timer's state, the phase arithmetic, the segment, the phase change with its hooks and alerts, the bindings and the actions |

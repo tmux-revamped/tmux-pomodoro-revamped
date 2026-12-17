@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-pomodoro-revamped</h1>
 
-# tmux-pomodoro-revamped
+<div align="center">
 
 <strong>tmux 狀態列中的番茄鐘計時器，所有狀態都儲存在 tmux 選項中，不使用暫存檔。</strong>
 
@@ -39,7 +39,7 @@ $ pomodoro-revamped --show-progress 1 status
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或以上 | 系列的最低版本，說明彈出視窗亦需要它 |
 | `osascript` 或 `notify-send` | 可選 | macOS 或 Linux 上的桌面通知 |
 | `less` | 可選 | 說明鍵用它分頁顯示說明頁；沒有它時，彈出視窗顯示整頁，按 Enter 關閉 |
@@ -81,7 +81,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 每次繪製亦會寫入以下 tmux 選項，主題或其他插件無需執行腳本即可讀取：
 
 | 選項 | 值 |
-|:-------|:------|
+| :------- | :------ |
 | `@pomodoro_revamped_status` | 繪製出的片段，與 `#{pomodoro_status}` 的文字相同 |
 | `@pomodoro_revamped_phase` | `work`、`break` 或 `long_break` |
 | `@pomodoro_revamped_remaining` | 目前階段剩餘的秒數 |
@@ -90,7 +90,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 | `@pomodoro_revamped_today` | 今天完成的工作時段數目 |
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `pomodoro-revamped apply` | 立即綁定按鍵並替換佔位符；插件載入時入口點會執行它 |
 | `pomodoro-revamped list` | 列印 `apply` 會發送的每條命令，不作任何修改；`--json` 輸出一個物件 |
 | `pomodoro-revamped toggle` | 開始、暫停或繼續計時 |
@@ -108,7 +108,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 在插件載入之前於 `~/.tmux.conf` 中設定選項。
 
 | 選項 | 預設值 | 含義 |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@pomodoro_revamped_work` | `25` | 工作分鐘數 |
 | `@pomodoro_revamped_break` | `5` | 短休息分鐘數 |
 | `@pomodoro_revamped_long_break` | `15` | 長休息分鐘數 |
@@ -121,7 +121,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 | `@pomodoro_revamped_show_finish` | `0` | `1` 在末尾加上 `ends HH:MM` |
 | `@pomodoro_revamped_show_goal` | `0` | `1` 在末尾加上今天的 `done/goal` 計數 |
 | `@pomodoro_revamped_goal` | `6` | 每天的工作時段目標 |
-| `@pomodoro_revamped_pause_text` | ` paused` | 暫停時加上的文字 |
+| `@pomodoro_revamped_pause_text` | `paused` | 暫停時加上的文字 |
 | `@pomodoro_revamped_work_color` | `#[fg=red]` | 工作階段的樣式 |
 | `@pomodoro_revamped_break_color` | `#[fg=green]` | 短休息的樣式 |
 | `@pomodoro_revamped_long_break_color` | `#[fg=blue]` | 長休息的樣式 |
@@ -151,7 +151,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 以下選項由插件自行管理，請勿設定。
 
 | 選項 | 內容 |
-|:-------|:------|
+| :------- | :------ |
 | `@pomodoro_revamped_state` | 閒置時為空，運行時為 `running`，暫停時為 `paused` |
 | `@pomodoro_revamped_start` | 計時器啟動時的紀元秒，跳過及重新開始會移動它 |
 | `@pomodoro_revamped_paused_at` | 目前暫停開始時的紀元秒，運行時為 `0` |
@@ -165,7 +165,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 ## 按鍵綁定
 
 | 按鍵 | 作用 | 選項 |
-|:----|:-------|:-------|
+| :---- | :------- | :------- |
 | `prefix + M-s` | 啟動、暫停或繼續 | `@pomodoro_revamped_toggle_key` |
 | 未綁定 | 取消 | `@pomodoro_revamped_cancel_key` |
 | 未綁定 | 跳到下一階段 | `@pomodoro_revamped_skip_key` |
@@ -249,19 +249,19 @@ set -g @pomodoro_revamped_menu_key 'o'
 插件是 POSIX `sh`。CI 在下列每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -288,7 +288,7 @@ set -g @pomodoro_revamped_menu_key 'o'
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |

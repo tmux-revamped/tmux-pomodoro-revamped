@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-pomodoro-revamped</h1>
 
-# tmux-pomodoro-revamped
+<div align="center">
 
 <strong>A Pomodoro timer in the tmux status bar that keeps all of its state in tmux options, with no temp files.</strong>
 
@@ -39,7 +39,7 @@ The timer counts down work periods and breaks in the status bar, then repeats th
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor, and the help popup |
 | `osascript` or `notify-send` | optional | desktop notifications on macOS or Linux |
 | `less` | optional | the help key pages the help page with it; without it the popup shows the whole page and Enter closes it |
@@ -81,7 +81,7 @@ Press `prefix + M-s` to start the timer. Press it again to pause, and again to r
 Every render also writes these tmux options, which a theme or another plugin can read without running the script:
 
 | Option | Value |
-|:-------|:------|
+| :------- | :------ |
 | `@pomodoro_revamped_status` | The rendered segment, the same text as `#{pomodoro_status}` |
 | `@pomodoro_revamped_phase` | `work`, `break` or `long_break` |
 | `@pomodoro_revamped_remaining` | Seconds left in the phase |
@@ -90,7 +90,7 @@ Every render also writes these tmux options, which a theme or another plugin can
 | `@pomodoro_revamped_today` | Work periods finished today |
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `pomodoro-revamped apply` | Binds the keys and replaces the placeholder now; the entry point runs it when tmux loads the plugin |
 | `pomodoro-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
 | `pomodoro-revamped toggle` | Starts the timer, pauses it or resumes it |
@@ -108,7 +108,7 @@ Every render also writes these tmux options, which a theme or another plugin can
 Set any option in `~/.tmux.conf` before the plugin loads.
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@pomodoro_revamped_work` | `25` | Work minutes |
 | `@pomodoro_revamped_break` | `5` | Short break minutes |
 | `@pomodoro_revamped_long_break` | `15` | Long break minutes |
@@ -121,7 +121,7 @@ Set any option in `~/.tmux.conf` before the plugin loads.
 | `@pomodoro_revamped_show_finish` | `0` | `1` appends `ends HH:MM` |
 | `@pomodoro_revamped_show_goal` | `0` | `1` appends today's `done/goal` counter |
 | `@pomodoro_revamped_goal` | `6` | Daily goal of work periods |
-| `@pomodoro_revamped_pause_text` | ` paused` | Text appended while paused |
+| `@pomodoro_revamped_pause_text` | `paused` | Text appended while paused |
 | `@pomodoro_revamped_work_color` | `#[fg=red]` | Style of the work phase |
 | `@pomodoro_revamped_break_color` | `#[fg=green]` | Style of the short break |
 | `@pomodoro_revamped_long_break_color` | `#[fg=blue]` | Style of the long break |
@@ -151,7 +151,7 @@ Every option is also a command option with dashes, such as `--work 50`, and an e
 The plugin manages these options itself. Do not set them.
 
 | Option | Holds |
-|:-------|:------|
+| :------- | :------ |
 | `@pomodoro_revamped_state` | Empty while idle, `running` or `paused` |
 | `@pomodoro_revamped_start` | Epoch seconds the timer started, moved by skip and restart |
 | `@pomodoro_revamped_paused_at` | Epoch seconds the current pause began, `0` while running |
@@ -165,7 +165,7 @@ The plugin manages these options itself. Do not set them.
 ## Key bindings
 
 | Key | Action | Option |
-|:----|:-------|:-------|
+| :---- | :------- | :------- |
 | `prefix + M-s` | Start, pause or resume | `@pomodoro_revamped_toggle_key` |
 | unbound | Cancel | `@pomodoro_revamped_cancel_key` |
 | unbound | Skip to the next phase | `@pomodoro_revamped_skip_key` |
@@ -249,19 +249,19 @@ set -g @pomodoro_revamped_menu_key 'o'
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -288,7 +288,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |
