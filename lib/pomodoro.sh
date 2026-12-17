@@ -9,9 +9,11 @@ POMODORO_REVAMPED_POMODORO_LOADED=1
 . "${REVAMPED_LIB}/tmux.sh"
 # shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
+# shellcheck source=SCRIPTDIR/../lib/publish.sh
+. "${REVAMPED_LIB}/publish.sh"
 
 pomodoro_revamped_format() {
-  printf '%s\n' "${POMODORO_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${POMODORO_REVAMPED_LIVE}" '{ printf "%s#{@pomodoro_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@pomodoro_revamped_%s}", name[i] } }'
+  printf '%s\n' "${POMODORO_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${POMODORO_REVAMPED_LIVE}" '{ printf "%s#{@pomodoro_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@pomodoro_revamped_%s}", name[i] }; printf "\t#{@revamped_breakpoints}" }'
 }
 
 pomodoro_revamped_resolve() {
@@ -30,6 +32,7 @@ pomodoro_revamped_resolve() {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
+      print "breakpoints\t" given[count + extra + 1]
     }
   '
 }
@@ -191,17 +194,8 @@ pomodoro_revamped_bind() {
 }
 
 pomodoro_revamped_replaced() {
-  printf '%s\n' "$1" | POMODORO_REVAMPED_PUT="$2" awk -v find="${POMODORO_REVAMPED_PLACEHOLDER}" '
-    {
-      out = ""
-      line = $0
-      while ((at = index(line, find)) > 0) {
-        out = out substr(line, 1, at - 1) ENVIRON["POMODORO_REVAMPED_PUT"]
-        line = substr(line, at + length(find))
-      }
-      print out line
-    }
-  '
+  revamped_publish_breakpoints "${POMODORO_REVAMPED_S_breakpoints}"
+  revamped_publish_placeholders "$1" '#{' "${POMODORO_REVAMPED_PLACEHOLDERS}" "#(${POMODORO_REVAMPED_JOB} " ')' "${POMODORO_REVAMPED_S_medium}" "${POMODORO_REVAMPED_S_compact}"
 }
 
 pomodoro_revamped_number() {
@@ -686,7 +680,7 @@ pomodoro_revamped_plan_status() {
   for pomodoro_revamped_plan_status_option in status-left status-right; do
     pomodoro_revamped_plan_status_now=$(tmux show-option -gqv "${pomodoro_revamped_plan_status_option}" 2>/dev/null) || pomodoro_revamped_plan_status_now=""
     case "${pomodoro_revamped_plan_status_now}" in
-    *"${POMODORO_REVAMPED_PLACEHOLDER}"*) pomodoro_revamped_plan_status_new=$(pomodoro_revamped_replaced "${pomodoro_revamped_plan_status_now}" "#(${POMODORO_REVAMPED_JOB} status)") || return ;;
+    *"${POMODORO_REVAMPED_PLACEHOLDER}"*) pomodoro_revamped_plan_status_new=$(pomodoro_revamped_replaced "${pomodoro_revamped_plan_status_now}") || return ;;
     *) continue ;;
     esac
     pomodoro_revamped_emit set-option -gq "${pomodoro_revamped_plan_status_option}" "${pomodoro_revamped_plan_status_new}"

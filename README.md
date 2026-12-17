@@ -103,6 +103,15 @@ Every render also writes these tmux options, which a theme or another plugin can
 | `pomodoro-revamped help` | The help page; `man pomodoro-revamped` documents the same commands and settings |
 | `pomodoro-revamped` | On a terminal, a menu |
 
+## Status width
+
+A narrow client keeps only the placeholders the lists name, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@pomodoro_revamped_medium` names; below the lower one, only those `@pomodoro_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width. The only placeholder is `status`, the whole timer, which both lists keep by default, so nothing disappears until you change them.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @pomodoro_revamped_compact 'off'
+```
+
 ## Configuration
 
 Set any option in `~/.tmux.conf` before the plugin loads.
@@ -137,6 +146,9 @@ Set any option in `~/.tmux.conf` before the plugin loads.
 | `@pomodoro_revamped_on_long_break` | empty | Shell command run when a long break begins |
 | `@pomodoro_revamped_on_cycle` | empty | Shell command run when a long break begins, after `on_long_break` |
 | `@pomodoro_revamped_on_warn` | empty | Shell command run at the end-of-phase warning |
+| `@pomodoro_revamped_medium` | `status` | Placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@pomodoro_revamped_compact` | `status` | Placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | The two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 | `@pomodoro_revamped_toggle_key` | `M-s` | Prefix key that starts, pauses and resumes. `off` unbinds it |
 | `@pomodoro_revamped_cancel_key` | empty | Prefix key that cancels the timer |
 | `@pomodoro_revamped_skip_key` | empty | Prefix key that skips to the next phase |

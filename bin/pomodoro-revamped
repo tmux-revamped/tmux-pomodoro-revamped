@@ -117,6 +117,13 @@ tmux options:
   @pomodoro_revamped_on_cycle          command run when a whole round ends
                                        (none)
   @pomodoro_revamped_on_warn           command run at the warning (none)
+  @pomodoro_revamped_medium            placeholders a client between the two
+                                       breakpoints shows (default status)
+  @pomodoro_revamped_compact           placeholders a client below the lower
+                                       breakpoint shows (default status)
+  @revamped_breakpoints                the two widths in columns that pick
+                                       the full, medium and compact forms,
+                                       shared by the family (default 120 200)
   @revamped_theme                      the family look (kodougu)
 
 notes:
@@ -127,7 +134,11 @@ notes:
   options, so it survives a detach and writes no file. While it runs, the
   options @pomodoro_revamped_status, _phase, _remaining, _fraction, _week and
   _today hold the segment, the phase, the seconds left, the percent done, the
-  week's work periods as a sparkline and today's count.
+  week's work periods as a sparkline and today's count. A client narrower
+  than the higher breakpoint shows only the placeholders --medium names, and
+  one narrower than the lower breakpoint only those --compact names; all
+  keeps every one, off none, and @revamped_breakpoints off shows every
+  placeholder at any width.
 
 examples:
   pomodoro-revamped toggle

@@ -155,6 +155,68 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   [[ "${lines[2]}" == "set-option -gq status-right a #(${t} status) b #(${t} status)" ]]
 }
 
+@test "plan - the default medium and compact lists keep the placeholder at every width, so it is not wrapped" {
+  # Arrange
+  local t
+  t=$(tool_path)
+  var @revamped_breakpoints '100 180'
+  var status-right 'a #{pomodoro_status} b'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[1]}" == "set-option -gq status-right a #(${t} status) b" ]]
+}
+
+@test "plan - a placeholder the medium or compact list drops is wrapped in the width conditional of the shared breakpoints" {
+  # Arrange
+  local t
+  t=$(tool_path)
+  option medium off
+  option compact off
+  var @revamped_breakpoints '80 100'
+  var status-right 'a #{pomodoro_status} b'
+  var status-left '#{pomodoro_status}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[1]}" == "set-option -gq status-left #{?#{e|>=:#{client_width},100},#(${t} status),#{?#{e|>=:#{client_width},80},,}}" ]]
+  [[ "${lines[2]}" == "set-option -gq status-right a #{?#{e|>=:#{client_width},100},#(${t} status),#{?#{e|>=:#{client_width},80},,}} b" ]]
+}
+
+@test "plan - the compact list alone drops the placeholder below the lower breakpoint" {
+  # Arrange
+  local t
+  t=$(tool_path)
+  option compact off
+  var status-right '#{pomodoro_status}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[1]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#(${t} status),#{?#{e|>=:#{client_width},120},#(${t} status),}}" ]]
+}
+
+@test "plan - breakpoints off keep the placeholder at every width whatever the lists drop" {
+  # Arrange
+  local t
+  t=$(tool_path)
+  option medium off
+  option compact off
+  var @revamped_breakpoints off
+  var status-right '#{pomodoro_status}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[1]}" == "set-option -gq status-right #(${t} status)" ]]
+}
+
 @test "plan - a status string without the placeholder is not written" {
   # Arrange
   var status-left '#S'

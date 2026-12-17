@@ -36,8 +36,10 @@ on_work
 on_break
 on_long_break
 on_cycle
-on_warn	'
-POMODORO_REVAMPED_NAMES='toggle_key cancel_key skip_key restart_key menu_key help_key work break long_break intervals notify bell warn_seconds quiet_hours goal show_progress show_interval show_goal show_finish progress_width bar_filled bar_empty pause_text work_color break_color long_break_color work_icon break_icon long_break_icon on_work on_break on_long_break on_cycle on_warn'
+on_warn
+medium	status
+compact	status'
+POMODORO_REVAMPED_NAMES='toggle_key cancel_key skip_key restart_key menu_key help_key work break long_break intervals notify bell warn_seconds quiet_hours goal show_progress show_interval show_goal show_finish progress_width bar_filled bar_empty pause_text work_color break_color long_break_color work_icon break_icon long_break_icon on_work on_break on_long_break on_cycle on_warn medium compact'
 POMODORO_REVAMPED_CARRIED='work break long_break intervals notify bell warn_seconds quiet_hours goal show_progress show_interval show_goal show_finish progress_width bar_filled bar_empty pause_text work_color break_color long_break_color work_icon break_icon long_break_icon on_work on_break on_long_break on_cycle on_warn'
 POMODORO_REVAMPED_LIVE='state start paused_total paused_at last_phase warned week_counts week_day status'
 POMODORO_REVAMPED_S_toggle_key='M-s'
@@ -74,6 +76,9 @@ POMODORO_REVAMPED_S_on_break=''
 POMODORO_REVAMPED_S_on_long_break=''
 POMODORO_REVAMPED_S_on_cycle=''
 POMODORO_REVAMPED_S_on_warn=''
+POMODORO_REVAMPED_S_medium='status'
+POMODORO_REVAMPED_S_compact='status'
+POMODORO_REVAMPED_S_breakpoints=''
 POMODORO_REVAMPED_S_state=''
 POMODORO_REVAMPED_S_start=''
 POMODORO_REVAMPED_S_paused_total=''
@@ -83,6 +88,7 @@ POMODORO_REVAMPED_S_warned=''
 POMODORO_REVAMPED_S_week_counts=''
 POMODORO_REVAMPED_S_week_day=''
 POMODORO_REVAMPED_PLACEHOLDER='#{pomodoro_status}'
+POMODORO_REVAMPED_PLACEHOLDERS='pomodoro_status=status'
 POMODORO_REVAMPED_DEFAULT_TOGGLE_KEY='M-s'
 POMODORO_REVAMPED_TITLE='Pomodoro'
 POMODORO_REVAMPED_RESET='#[default]'

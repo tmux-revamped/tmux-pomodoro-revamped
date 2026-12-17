@@ -103,6 +103,15 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 | `pomodoro-revamped help` | 帮助页；`man pomodoro-revamped` 记录相同的命令和设置 |
 | `pomodoro-revamped` | 在终端上显示菜单 |
 
+## 状态栏宽度
+
+较窄的客户端只保留列表列出的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@pomodoro_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@pomodoro_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。唯一的占位符是代表整个计时器的 `status`，两个列表默认都保留它，所以在你更改之前不会有任何东西消失。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @pomodoro_revamped_compact 'off'
+```
+
 ## 配置
 
 在插件加载之前于 `~/.tmux.conf` 中设置选项。
@@ -137,6 +146,9 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 | `@pomodoro_revamped_on_long_break` | 空 | 长休息开始时运行的 shell 命令 |
 | `@pomodoro_revamped_on_cycle` | 空 | 长休息开始时、在 `on_long_break` 之后运行的 shell 命令 |
 | `@pomodoro_revamped_on_warn` | 空 | 阶段结束提醒时运行的 shell 命令 |
+| `@pomodoro_revamped_medium` | `status` | 宽度在两个断点之间的客户端显示的占位符，或 `all`、`off` |
+| `@pomodoro_revamped_compact` | `status` | 比较小的断点更窄的客户端显示的占位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 选择完整、中等和紧凑形式的两个宽度（列数），整个家族共用；`off` 保持完整形式 |
 | `@pomodoro_revamped_toggle_key` | `M-s` | 启动、暂停和继续的前缀键。`off` 取消绑定 |
 | `@pomodoro_revamped_cancel_key` | 空 | 取消计时器的前缀键 |
 | `@pomodoro_revamped_skip_key` | 空 | 跳到下一阶段的前缀键 |

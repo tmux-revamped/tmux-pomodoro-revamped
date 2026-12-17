@@ -31,6 +31,7 @@ Guidance for anyone, human or agent, changing tmux-pomodoro-revamped. What it is
 
 - `apply` reads every setting and every state option with one `tmux display-message` call and one `env` read, reads the prefix table once, and sends every binding and the replaced status strings in one tmux call. When that call fails, it sends each command alone, so one invalid key leaves the others bound and `apply` exits 1.
 - `#{pomodoro_status}` in `status-left` or `status-right` becomes `#(<tool> status)`, with the tool's path quoted for a shell and every `#` and `%` doubled, since tmux reads the status line both as a format and as a time format. A string without the placeholder is not written, so loading twice changes nothing. No background process runs: the countdown advances once per `status-interval`.
+- The placeholder is wrapped, through `revamped_publish_placeholders`, in the `#{client_width}` conditional of the shared `@revamped_breakpoints` only when `@pomodoro_revamped_medium` or `@pomodoro_revamped_compact` drops it; `apply` reads the breakpoints in the same `display-message` call, and `POMODORO_REVAMPED_PLACEHOLDERS` maps `pomodoro_status` to the name `status` both lists use. The only placeholder holds the whole timer, so the defaults keep it at every width.
 - `status` makes one tmux read and one chained write per refresh. An idle timer writes nothing, except once to clear what the last run published.
 - A key set to `off` binds nothing. Only the default toggle key, `M-s`, is skipped when someone else holds it, and `doctor` names it; a key the person names is bound whoever holds it. Two actions set to one key bind it for the first and the clash is named.
 - The menu key is bound to `display-menu` itself, so opening the menu starts no process; each item runs the tool with its action. The help key opens the help page in `less`, in a popup; where `less` is not installed the popup prints the page and waits for Enter, since a popup whose command ends closes at once.
@@ -55,4 +56,6 @@ Guidance for anyone, human or agent, changing tmux-pomodoro-revamped. What it is
 
 ## Gaps against FAMILY.md
 
-As of 2026-11-17, none.
+As of 2026-12-17:
+
+- No screen records the medium and compact forms a narrower client draws yet.

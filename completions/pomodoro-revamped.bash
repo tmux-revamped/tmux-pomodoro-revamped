@@ -20,13 +20,13 @@ _pomodoro_revamped() {
     _pomodoro_revamped_reply -W "0 1" -- "${cur}" || :
     return
     ;;
-  --toggle-key | --cancel-key | --skip-key | --restart-key | --menu-key | --help-key | --work | --break | --long-break | --intervals | --warn-seconds | --quiet-hours | --goal | --progress-width | --bar-filled | --bar-empty | --pause-text | --work-color | --break-color | --long-break-color | --work-icon | --break-icon | --long-break-icon | --on-work | --on-break | --on-long-break | --on-cycle | --on-warn)
+  --toggle-key | --cancel-key | --skip-key | --restart-key | --menu-key | --help-key | --work | --break | --long-break | --intervals | --warn-seconds | --quiet-hours | --goal | --progress-width | --bar-filled | --bar-empty | --pause-text | --work-color | --break-color | --long-break-color | --work-icon | --break-icon | --long-break-icon | --on-work | --on-break | --on-long-break | --on-cycle | --on-warn | --medium | --compact)
     return
     ;;
   *) ;;
   esac
 
-  _pomodoro_revamped_reply -W "apply list toggle skip restart cancel status doctor version help --json --theme --toggle-key --cancel-key --skip-key --restart-key --menu-key --help-key --work --break --long-break --intervals --notify --bell --warn-seconds --quiet-hours --goal --show-progress --show-interval --show-goal --show-finish --progress-width --bar-filled --bar-empty --pause-text --work-color --break-color --long-break-color --work-icon --break-icon --long-break-icon --on-work --on-break --on-long-break --on-cycle --on-warn" -- "${cur}" || :
+  _pomodoro_revamped_reply -W "apply list toggle skip restart cancel status doctor version help --json --theme --toggle-key --cancel-key --skip-key --restart-key --menu-key --help-key --work --break --long-break --intervals --notify --bell --warn-seconds --quiet-hours --goal --show-progress --show-interval --show-goal --show-finish --progress-width --bar-filled --bar-empty --pause-text --work-color --break-color --long-break-color --work-icon --break-icon --long-break-icon --on-work --on-break --on-long-break --on-cycle --on-warn --medium --compact" -- "${cur}" || :
 }
 
 complete -F _pomodoro_revamped pomodoro-revamped

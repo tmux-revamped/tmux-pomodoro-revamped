@@ -45,3 +45,5 @@ complete -c pomodoro-revamped -l on-break -x -d 'command run when a break starts
 complete -c pomodoro-revamped -l on-long-break -x -d 'command run when the long break starts'
 complete -c pomodoro-revamped -l on-cycle -x -d 'command run when a whole round ends'
 complete -c pomodoro-revamped -l on-warn -x -d 'command run at the warning'
+complete -c pomodoro-revamped -l medium -x -d 'placeholders a medium-width client shows'
+complete -c pomodoro-revamped -l compact -x -d 'placeholders a narrow client shows'

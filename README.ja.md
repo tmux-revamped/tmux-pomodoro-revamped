@@ -103,6 +103,15 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 | `pomodoro-revamped help` | ヘルプ。`man pomodoro-revamped` にも同じコマンドと設定があります |
 | `pomodoro-revamped` | 端末ではメニュー |
 
+## ステータスの幅
+
+狭いクライアントはリストに挙げたプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@pomodoro_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@pomodoro_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。プレースホルダーはタイマー全体を表す`status`だけで、既定では両方のリストが残すので、変更するまで何も消えません。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @pomodoro_revamped_compact 'off'
+```
+
 ## 設定
 
 オプションはプラグインを読み込む前に`~/.tmux.conf`で設定します。
@@ -137,6 +146,9 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 | `@pomodoro_revamped_on_long_break` | 空 | 長い休憩が始まるときに実行するシェルコマンドです |
 | `@pomodoro_revamped_on_cycle` | 空 | 長い休憩が始まるときに、`on_long_break`の後で実行するシェルコマンドです |
 | `@pomodoro_revamped_on_warn` | 空 | フェーズ終了の警告で実行するシェルコマンドです |
+| `@pomodoro_revamped_medium` | `status` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@pomodoro_revamped_compact` | `status` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 | `@pomodoro_revamped_toggle_key` | `M-s` | 開始、一時停止、再開を行うプレフィックスキーです。`off`で割り当てを外します |
 | `@pomodoro_revamped_cancel_key` | 空 | タイマーを取り消すプレフィックスキーです |
 | `@pomodoro_revamped_skip_key` | 空 | 次のフェーズへ進むプレフィックスキーです |

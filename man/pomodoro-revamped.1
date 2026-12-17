@@ -222,6 +222,15 @@ A command tmux runs in the background when a whole round ends, with the long bre
 .B @pomodoro_revamped_on_warn
 A command tmux runs in the background at the warning. The default is none.
 .TP
+.B @pomodoro_revamped_medium
+The placeholders, named without pomodoro_ and separated by spaces, that a client between the two breakpoints shows; all keeps every one and off none. The default is status.
+.TP
+.B @pomodoro_revamped_compact
+The placeholders a client narrower than the lower breakpoint shows, in the same form. The default is status.
+.TP
+.B @revamped_breakpoints
+The two rising widths in columns, shared by the family, at which a client switches from the compact to the medium and from the medium to the full form. off shows every placeholder at any width, and any other value keeps the default, 120 200.
+.TP
 .B @revamped_theme
 The theme of every tmux-revamped tool, when nothing else sets one. The default
 is

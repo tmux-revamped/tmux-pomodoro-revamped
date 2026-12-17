@@ -38,6 +38,30 @@ everything() {
   [[ "${output}" == "#('${ROOT}/bin/pomodoro-revamped' status) end" ]]
 }
 
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${HOST}" resize-window -t host -x "$1"
+    wait_for host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  setting medium status
+  setting compact off
+  tmux set-option -g status-right '[#{pomodoro_status}]'
+  load_plugin
+  press C-b M-s
+  wait_for holds state running
+
+  # Act
+  run host_walk 250 '[1/4]]' 150 '[1/4]]' 90 '[]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
 @test "entrypoint - loading twice changes nothing" {
   # Arrange
   local before after

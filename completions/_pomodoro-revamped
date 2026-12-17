@@ -52,6 +52,8 @@ _pomodoro_revamped() {
     '--on-long-break[command run when the long break starts]:value:' \
     '--on-cycle[command run when a whole round ends]:value:' \
     '--on-warn[command run at the warning]:value:' \
+    '--medium[placeholders a medium-width client shows]:value:' \
+    '--compact[placeholders a narrow client shows]:value:' \
     '1:command:->command'
 
   if [[ "${state}" == command ]]; then
