@@ -195,7 +195,7 @@ pomodoro_revamped_bind() {
 
 pomodoro_revamped_replaced() {
   revamped_publish_breakpoints "${POMODORO_REVAMPED_S_breakpoints}"
-  revamped_publish_placeholders "$1" '#{' "${POMODORO_REVAMPED_PLACEHOLDERS}" "#(${POMODORO_REVAMPED_JOB} " ')' "${POMODORO_REVAMPED_S_medium}" "${POMODORO_REVAMPED_S_compact}"
+  revamped_publish_placeholders "$1" '#{' "${POMODORO_REVAMPED_PLACEHOLDERS}" "#(${POMODORO_REVAMPED_JOB} " ')' "${POMODORO_REVAMPED_S_medium}" "${POMODORO_REVAMPED_S_compact}" "${POMODORO_REVAMPED_SHORT}" ' '
 }
 
 pomodoro_revamped_number() {
@@ -492,6 +492,7 @@ pomodoro_revamped_render() {
   pomodoro_revamped_two $((pomodoro_revamped_render_left % 60))
   pomodoro_revamped_render_text="${pomodoro_revamped_render_text}:${POMODORO_REVAMPED_TWO}"
   [ "${POMODORO_REVAMPED_S_state}" != paused ] || pomodoro_revamped_render_text="${pomodoro_revamped_render_text}${POMODORO_REVAMPED_S_pause_text}"
+  POMODORO_REVAMPED_TIME="${pomodoro_revamped_render_text}"
   pomodoro_revamped_percent "${POMODORO_REVAMPED_LENGTH}" "${POMODORO_REVAMPED_REMAINING}"
   if [ "${POMODORO_REVAMPED_S_show_progress}" = 1 ] && [ "${POMODORO_REVAMPED_LENGTH}" -gt 0 ]; then
     pomodoro_revamped_bar "${POMODORO_REVAMPED_PERCENT}"
@@ -506,6 +507,27 @@ pomodoro_revamped_render() {
   pomodoro_revamped_look
   [ -z "${POMODORO_REVAMPED_ICON}" ] || pomodoro_revamped_render_text="${POMODORO_REVAMPED_ICON} ${pomodoro_revamped_render_text}"
   POMODORO_REVAMPED_SEGMENT="${POMODORO_REVAMPED_COLOR}${pomodoro_revamped_render_text}${POMODORO_REVAMPED_RESET}"
+}
+
+pomodoro_revamped_short() {
+  pomodoro_revamped_short_label="${POMODORO_REVAMPED_ICON}"
+  if [ -z "${pomodoro_revamped_short_label}" ]; then
+    case "${POMODORO_REVAMPED_PHASE}" in
+    long_break) pomodoro_revamped_short_label="long break" ;;
+    *) pomodoro_revamped_short_label="${POMODORO_REVAMPED_PHASE}" ;;
+    esac
+    [ "${POMODORO_REVAMPED_FORM}" != compact ] || pomodoro_revamped_short_label="${pomodoro_revamped_short_label%"${pomodoro_revamped_short_label#?}"}"
+  fi
+  POMODORO_REVAMPED_SEGMENT_OUT="${POMODORO_REVAMPED_COLOR}${pomodoro_revamped_short_label} ${POMODORO_REVAMPED_TIME}${POMODORO_REVAMPED_RESET}"
+}
+
+pomodoro_revamped_form() {
+  case "${1:-}" in
+  medium | compact) POMODORO_REVAMPED_FORM="$1" ;;
+  *) POMODORO_REVAMPED_FORM=full ;;
+  esac
+  POMODORO_REVAMPED_SEGMENT_OUT="${POMODORO_REVAMPED_SEGMENT}"
+  [ "${POMODORO_REVAMPED_FORM}" = full ] || pomodoro_revamped_short
 }
 
 pomodoro_revamped_publish() {
@@ -545,7 +567,8 @@ pomodoro_revamped_status() {
   pomodoro_revamped_render
   pomodoro_revamped_publish
   pomodoro_revamped_deliver || :
-  printf '%s\n' "${POMODORO_REVAMPED_SEGMENT}"
+  pomodoro_revamped_form "${1:-}"
+  printf '%s\n' "${POMODORO_REVAMPED_SEGMENT_OUT}"
 }
 
 pomodoro_revamped_begin() {

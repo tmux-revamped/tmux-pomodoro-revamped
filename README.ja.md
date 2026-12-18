@@ -97,7 +97,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 | `pomodoro-revamped skip` | 次のフェーズに進みます |
 | `pomodoro-revamped restart` | 現在のフェーズを最初からやり直します |
 | `pomodoro-revamped cancel` | タイマーを止めて消去します |
-| `pomodoro-revamped status` | ステータスの表示を出力します。ステータスラインが実行します |
+| `pomodoro-revamped status [FORM]` | ステータスの表示を出力します。`medium`または`compact`を付けるとその形で出力します。ステータスラインが実行します |
 | `pomodoro-revamped doctor` | 依存関係ごとに 1 行。通知の手段、`less`、触れなかったキーも含みます |
 | `pomodoro-revamped version` | バージョンと tmux のバージョン |
 | `pomodoro-revamped help` | ヘルプ。`man pomodoro-revamped` にも同じコマンドと設定があります |
@@ -105,7 +105,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 
 ## ステータスの幅
 
-狭いクライアントはリストに挙げたプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@pomodoro_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@pomodoro_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。プレースホルダーはタイマー全体を表す`status`だけで、既定では両方のリストが残すので、変更するまで何も消えません。
+狭いクライアントはまず短い形で描き、さらに狭いとプレースホルダーを隠すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。ミディアムの形ではフェーズのアイコン(アイコンがなければフェーズ名)と残り時間を残し、進捗バー、インターバル数、目標、終了時刻を省きます。コンパクトの形ではアイコン(なければフェーズ名の頭文字)と残り時間だけです。色はどの幅でも変わりません。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@pomodoro_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@pomodoro_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。プレースホルダーはタイマー全体を表す`status`だけで、既定では両方のリストが残すので、変更するまで何も消えません。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'

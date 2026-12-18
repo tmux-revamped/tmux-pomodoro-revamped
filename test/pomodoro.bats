@@ -223,7 +223,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   run cat "${FAKE}/log"
   [[ "${#lines[@]}" -eq 1 ]]
   [[ "${lines[0]}" == "display-message -p #{@pomodoro_revamped_toggle_key}"* ]]
-  [[ "${lines[0]}" == *"#{@pomodoro_revamped_status}" ]]
+  [[ "${lines[0]}" == *"#{@pomodoro_revamped_status}"$'\t'"#{@revamped_breakpoints}" ]]
 }
 
 @test "pomodoro - an argument that ends in a semicolon is escaped, and an empty one is kept" {

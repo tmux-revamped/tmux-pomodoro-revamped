@@ -97,7 +97,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 | `pomodoro-revamped skip` | 跳到下一个阶段 |
 | `pomodoro-revamped restart` | 重新开始当前阶段 |
 | `pomodoro-revamped cancel` | 停止计时并清除 |
-| `pomodoro-revamped status` | 打印状态片段；状态栏会运行它 |
+| `pomodoro-revamped status [FORM]` | 打印状态片段，给出 `medium` 或 `compact` 时打印该形式；状态栏会运行它 |
 | `pomodoro-revamped doctor` | 每个依赖一行，包括通知工具、`less` 和保持不动的按键 |
 | `pomodoro-revamped version` | 版本，然后是 tmux 版本 |
 | `pomodoro-revamped help` | 帮助页；`man pomodoro-revamped` 记录相同的命令和设置 |
@@ -105,7 +105,7 @@ run-shell ~/.tmux/plugins/tmux-pomodoro-revamped/pomodoro-revamped.tmux
 
 ## 状态栏宽度
 
-较窄的客户端只保留列表列出的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@pomodoro_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@pomodoro_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。唯一的占位符是代表整个计时器的 `status`，两个列表默认都保留它，所以在你更改之前不会有任何东西消失。
+较窄的客户端先绘制较短的形式，再隐藏占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。中等形式保留阶段图标（未设置图标时为阶段名称）和剩余时间，省去进度条、轮次计数、目标和结束时间；紧凑形式只有图标（或阶段名称的首字母）和剩余时间。颜色在任何宽度下都保持不变。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@pomodoro_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@pomodoro_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。唯一的占位符是代表整个计时器的 `status`，两个列表默认都保留它，所以在你更改之前不会有任何东西消失。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'

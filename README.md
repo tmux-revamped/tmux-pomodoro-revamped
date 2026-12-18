@@ -97,7 +97,7 @@ Every render also writes these tmux options, which a theme or another plugin can
 | `pomodoro-revamped skip` | Jumps to the next phase |
 | `pomodoro-revamped restart` | Starts the current phase again |
 | `pomodoro-revamped cancel` | Stops the timer and clears it |
-| `pomodoro-revamped status` | Prints the status segment; the status line runs it |
+| `pomodoro-revamped status [FORM]` | Prints the status segment, in its `medium` or `compact` form when one is given; the status line runs it |
 | `pomodoro-revamped doctor` | One row per dependency: the notifier, `less` and any key left alone |
 | `pomodoro-revamped version` | The version, then the tmux version |
 | `pomodoro-revamped help` | The help page; `man pomodoro-revamped` documents the same commands and settings |
@@ -105,7 +105,7 @@ Every render also writes these tmux options, which a theme or another plugin can
 
 ## Status width
 
-A narrow client keeps only the placeholders the lists name, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@pomodoro_revamped_medium` names; below the lower one, only those `@pomodoro_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width. The only placeholder is `status`, the whole timer, which both lists keep by default, so nothing disappears until you change them.
+A narrower client first draws a shorter form and then hides the placeholder, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. The medium form keeps the phase icon, or the phase name when no icon is set, and the time left, and drops the progress bar, the interval count, the goal and the finish time; the compact form is the icon, or the first letter of the phase name, and the time left. Colours stay at every width. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@pomodoro_revamped_medium` names; below the lower one, only those `@pomodoro_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width. The only placeholder is `status`, the whole timer, which both lists keep by default, so nothing disappears until you change them.
 
 ```tmux
 set -g @revamped_breakpoints '100 180'

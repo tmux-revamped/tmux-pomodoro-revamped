@@ -25,6 +25,7 @@ everything() {
 @test "entrypoint - loading binds the toggle on M-s and turns the placeholder into the timer's job" {
   # Arrange
   local keys
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{pomodoro_status} end'
 
   # Act
@@ -56,7 +57,23 @@ host_walk() {
   wait_for holds state running
 
   # Act
-  run host_walk 250 '[1/4]]' 150 '[1/4]]' 90 '[]'
+  run host_walk 250 '[1/4]]' 150 '[work 2' 90 '[]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
+@test "entrypoint - a client draws the full form, then the phase name and time, then the phase letter and time" {
+  # Arrange
+  setting medium status
+  setting compact status
+  tmux set-option -g status-right '[#{pomodoro_status}]'
+  load_plugin
+  press C-b M-s
+  wait_for holds state running
+
+  # Act
+  run host_walk 250 '[1/4]]' 150 '[work 2' 90 '[w 2'
 
   # Assert
   [[ "${output}" == "250|150|90|" ]]
@@ -82,6 +99,7 @@ host_walk() {
   local copy="${BATS_TEST_TMPDIR}/it's #1 50% plug in"
   mkdir -p "${copy}"
   cp -R "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/pomodoro-revamped.tmux" "${copy}/"
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{pomodoro_status} end'
   load_plugin "${copy}"
 

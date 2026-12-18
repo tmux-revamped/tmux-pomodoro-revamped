@@ -143,6 +143,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   # Arrange
   local t
   t=$(tool_path)
+  var @revamped_breakpoints off
   var status-left '#{pomodoro_status} | #S'
   var status-right 'a #{pomodoro_status} b #{pomodoro_status}'
 
@@ -155,7 +156,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   [[ "${lines[2]}" == "set-option -gq status-right a #(${t} status) b #(${t} status)" ]]
 }
 
-@test "plan - the default medium and compact lists keep the placeholder at every width, so it is not wrapped" {
+@test "plan - the default lists keep the placeholder at every width, each width pointing at its own form" {
   # Arrange
   local t
   t=$(tool_path)
@@ -166,7 +167,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   planned
 
   # Assert
-  [[ "${lines[1]}" == "set-option -gq status-right a #(${t} status) b" ]]
+  [[ "${lines[1]}" == "set-option -gq status-right a #{?#{e|>=:#{client_width},180},#(${t} status),#{?#{e|>=:#{client_width},100},#(${t} status medium),#(${t} status compact)}} b" ]]
 }
 
 @test "plan - a placeholder the medium or compact list drops is wrapped in the width conditional of the shared breakpoints" {
@@ -187,7 +188,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   [[ "${lines[2]}" == "set-option -gq status-right a #{?#{e|>=:#{client_width},100},#(${t} status),#{?#{e|>=:#{client_width},80},,}} b" ]]
 }
 
-@test "plan - the compact list alone drops the placeholder below the lower breakpoint" {
+@test "plan - the compact list alone drops the placeholder below the lower breakpoint and the medium form is drawn above it" {
   # Arrange
   local t
   t=$(tool_path)
@@ -198,7 +199,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   planned
 
   # Assert
-  [[ "${lines[1]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#(${t} status),#{?#{e|>=:#{client_width},120},#(${t} status),}}" ]]
+  [[ "${lines[1]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#(${t} status),#{?#{e|>=:#{client_width},120},#(${t} status medium),}}" ]]
 }
 
 @test "plan - breakpoints off keep the placeholder at every width whatever the lists drop" {
@@ -237,6 +238,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   export POMODORO_REVAMPED_WORK=50
   export POMODORO_REVAMPED_TOGGLE_KEY=T
   export POMODORO_REVAMPED_THEME=mono
+  var @revamped_breakpoints off
   var status-right '#{pomodoro_status}'
 
   # Act
@@ -252,6 +254,7 @@ source "${BATS_TEST_DIRNAME:-.}/pomodoro_helpers.bash"
   local t
   t=$(tool_path)
   export POMODORO_REVAMPED_WORK_COLOR='#[fg=cyan]'
+  var @revamped_breakpoints off
   var status-right '#{pomodoro_status}'
 
   # Act

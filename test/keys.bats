@@ -31,6 +31,7 @@ all_keys() {
 
 @test "keys - a running timer shows its countdown in the status line and publishes its phase" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{pomodoro_status} end'
   load_plugin
 
@@ -45,6 +46,7 @@ all_keys() {
 
 @test "keys - the cancel key stops the timer and clears the status line" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{pomodoro_status} end'
   all_keys
   load_plugin
@@ -61,6 +63,7 @@ all_keys() {
 
 @test "keys - the skip key jumps to the break" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{pomodoro_status} end'
   all_keys
   load_plugin

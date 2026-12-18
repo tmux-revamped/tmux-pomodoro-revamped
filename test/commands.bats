@@ -109,6 +109,100 @@ CLEARED='set-option -gq @pomodoro_revamped_status  ; set-option -gq @pomodoro_re
   [[ "${output}" == '#[fg=cyan]L 15:00 [4/4]#[default]' ]]
 }
 
+@test "status - the medium form keeps the icon and the time and drops the bar, the interval, the goal and the finish time" {
+  # Arrange
+  running_since 999400
+  option show_progress 1
+  option show_goal 1
+  option show_finish 1
+  option work_icon T
+
+  # Act
+  tool status medium
+
+  # Assert
+  [[ "${output}" == '#[fg=red]T 15:00#[default]' ]]
+}
+
+@test "status - the medium form names the phase when no icon is set" {
+  # Arrange
+  local short
+  running_since 998500 break
+  tool status medium
+  short="${output}"
+  running_since 993100 long_break
+
+  # Act
+  tool status medium
+
+  # Assert
+  [[ "${short}" == '#[fg=green]break 05:00#[default]' ]]
+  [[ "${output}" == '#[fg=blue]long break 15:00#[default]' ]]
+}
+
+@test "status - the compact form is the icon and the time" {
+  # Arrange
+  running_since 999400
+  option work_icon T
+  option show_interval 1
+
+  # Act
+  tool status compact
+
+  # Assert
+  [[ "${output}" == '#[fg=red]T 15:00#[default]' ]]
+}
+
+@test "status - the compact form is the first letter of the phase name when no icon is set" {
+  # Arrange
+  local work short
+  running_since 999400
+  tool status compact
+  work="${output}"
+  running_since 998500 break
+  tool status compact
+  short="${output}"
+  running_since 993100 long_break
+
+  # Act
+  tool status compact
+
+  # Assert
+  [[ "${work}" == '#[fg=red]w 15:00#[default]' ]]
+  [[ "${short}" == '#[fg=green]b 05:00#[default]' ]]
+  [[ "${output}" == '#[fg=blue]l 15:00#[default]' ]]
+}
+
+@test "status - a short form keeps the pause text and still publishes the full segment" {
+  # Arrange
+  local writes
+  option state paused
+  option start 999400
+  option paused_total 0
+  option paused_at 1000000
+  option last_phase work
+  now 1000500
+
+  # Act
+  tool --pause-text ' (held)' status compact
+
+  # Assert
+  writes=$(sends)
+  [[ "${output}" == '#[fg=red]w 15:00 (held)#[default]' ]]
+  [[ "${writes}" == *'@pomodoro_revamped_status #[fg=red]15:00 (held) [1/4]#[default]'* ]]
+}
+
+@test "status - any other form prints the full segment" {
+  # Arrange
+  running_since 999400
+
+  # Act
+  tool status tiny
+
+  # Assert
+  [[ "${output}" == '#[fg=red]15:00 [1/4]#[default]' ]]
+}
+
 @test "status - the first render after a start claims the phase and runs no hook" {
   # Arrange
   local writes phase

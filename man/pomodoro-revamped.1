@@ -46,7 +46,7 @@ Start the current phase again from its whole length. An idle timer is left alone
 Stop the timer and clear what it published.
 .TP
 .B status
-Print the status segment, and count a phase that just ended. The status line runs it.
+Print the status segment, and count a phase that just ended. The status line runs it. A second argument, medium or compact, prints the shorter form: medium keeps the phase icon, or the phase name when no icon is set, and the time left, and drops the progress bar, the interval count, the goal and the finish time; compact is the icon, or the first letter of the phase name, and the time left. Colours stay at every width, and any other second argument prints the full form.
 .TP
 .B doctor
 Print one row per dependency: tmux, the notifier, less, the keys it found bound, gum and the core tools.

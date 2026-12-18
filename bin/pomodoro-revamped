@@ -53,7 +53,9 @@ usage:
   pomodoro-revamped skip     jump to the next phase
   pomodoro-revamped restart  start the current phase again
   pomodoro-revamped cancel   stop the timer and clear it
-  pomodoro-revamped status   print the status segment
+  pomodoro-revamped status [FORM]
+                             print the status segment, in its medium or
+                             compact FORM when one is given
   pomodoro-revamped doctor   check this machine
   pomodoro-revamped version  print the version
   pomodoro-revamped help     print this page
@@ -287,7 +289,7 @@ pomodoro_revamped_run() {
   cancel) pomodoro_revamped_cancel ;;
   skip) pomodoro_revamped_skip ;;
   restart) pomodoro_revamped_restart ;;
-  status) pomodoro_revamped_status ;;
+  status) pomodoro_revamped_status "${2:-}" ;;
   *)
     pomodoro_revamped_interface || return
     revamped_cli_start "${pomodoro_revamped_run_theme}" || return
