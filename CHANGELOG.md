@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.2.0](https://github.com/tmux-revamped/tmux-pomodoro-revamped/compare/v4.1.1...v4.2.0) (2026-12-29)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([770a047](https://github.com/tmux-revamped/tmux-pomodoro-revamped/commit/770a04706e02ae5cf6aa764d649964c93244a585))
+* offer no file after a fish option's value ([deac56c](https://github.com/tmux-revamped/tmux-pomodoro-revamped/commit/deac56c204d9de1a14b456f7b117a43c21de9e48))
+
+### Features
+
+* draw a shorter timer on narrow clients ([eebc983](https://github.com/tmux-revamped/tmux-pomodoro-revamped/commit/eebc9838a52cf91cda547a798f160ba3d037a0f5))
+* let narrow clients drop the pomodoro timer ([8229001](https://github.com/tmux-revamped/tmux-pomodoro-revamped/commit/82290014fe22636a85e340322f139fe59e0aea71))
+
 ## [4.1.1](https://github.com/tmux-revamped/tmux-pomodoro-revamped/compare/v4.1.0...v4.1.1) (2026-12-01)
 
 ### Bug Fixes
